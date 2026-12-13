@@ -1,0 +1,59 @@
+name: Build Windows EXE Installer (Tauri + Rust + 7-Zip)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: npm install
+
+      - name: Bundle official 7-Zip Windows x64 binaries (7z.exe + 7z.dll for 7Z/ZIP/RAR/RAR5/ISO)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "src-tauri/binaries" | Out-Null
+          $sevenZipDir = "C:\Program Files\7-Zip"
+          if (-not (Test-Path "$sevenZipDir\7z.exe")) {
+            choco install 7zip -y
+          }
+          Copy-Item "$sevenZipDir\7z.exe" "src-tauri/binaries\7z.exe" -Force
+          Copy-Item "$sevenZipDir\7z.dll" "src-tauri/binaries\7z.dll" -Force
+          Get-ChildItem "src-tauri/binaries"
+
+      - name: Run Rust unit tests (Zip-Slip & 7-Zip parser parity)
+        working-directory: src-tauri
+        run: cargo test
+
+      - name: Run TypeScript unit tests
+        run: npx --yes tsx --test src/utils/archiveUtils.test.ts src/server/sevenZipParser.test.ts src/server/rarService.test.ts
+
+      - name: Build Tauri v2 Windows NSIS (.exe) & MSI installers
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: --bundles nsis,msi
+
+      - name: Upload Windows .exe Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JiYa-7Z-Windows-EXE-Installer
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi

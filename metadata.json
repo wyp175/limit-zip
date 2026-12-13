@@ -1,0 +1,6 @@
+{
+  "name": "极压 7Z — 高效全能压缩软件",
+  "description": "融合 7-Zip 开源压缩内核（LZMA2 / AES-256 / 固实压缩）与好压极简交互体验的现代文件压缩、包内预览与批量处理工作台。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

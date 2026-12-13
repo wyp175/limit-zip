@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "极压 7Z",
+  "version": "1.0.0",
+  "identifier": "org.jiya7z.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:3000",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "极压 7Z — 高效全能压缩软件",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 900,
+        "minHeight": 620,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "resources": ["binaries/*"],
+    "fileAssociations": [
+      {
+        "ext": ["7z", "zip", "rar", "tar", "gz", "tgz", "bz2", "xz", "iso", "cab", "wim"],
+        "name": "极压 7Z 压缩文档",
+        "description": "使用 极压 7Z 打开压缩包"
+      }
+    ],
+    "windows": {
+      "nsis": {
+        "displayLanguageSelector": true,
+        "languages": ["SimpChinese", "English"],
+        "installMode": "both",
+        "installerHooks": "nsis/windows-shell-menu.nsh"
+      }
+    }
+  }
+}

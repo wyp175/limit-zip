@@ -1,0 +1,22 @@
+{
+  "project": "jiya-7zip",
+  "sourceLanguage": "typescript",
+  "targetLanguage": "rust",
+  "parityTargets": [
+    {
+      "name": "seven-zip-listing-parser",
+      "source": "src/server/sevenZipParser.ts",
+      "rustPort": "src-tauri/src/archive_engine.rs",
+      "functions": ["isSafeRelativeEntryPath", "parse7zTechnicalListing"],
+      "verifyCommand": "npx --yes tsx --test src/server/sevenZipParser.test.ts && cargo test --manifest-path src-tauri/Cargo.toml"
+    },
+    {
+      "name": "archive-tree-and-batch-rename",
+      "source": "src/utils/archiveUtils.ts",
+      "rustPort": "src-tauri/src/archive_engine.rs",
+      "functions": ["getEntriesAtPath", "buildDirectoryTree", "applyBatchRenameRules", "validateArchiveFilename"],
+      "verifyCommand": "npx --yes tsx --test src/utils/archiveUtils.test.ts"
+    }
+  ],
+  "notes": "配合 https://github.com/erkamyaman/rust-anything 使用：先执行 rust-anything analyze . 识别热点模块，再对每个已迁移函数运行 rust-anything record / diff / gate 验证 TypeScript 与 Rust 行为 100% 一致。"
+}
