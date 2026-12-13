@@ -2,7 +2,7 @@ name: Build Windows EXE Installer (Tauri + Rust + 7-Zip)
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
     tags: ["v*"]
   workflow_dispatch:
 
@@ -21,8 +21,13 @@ jobs:
       - name: Setup Rust stable toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Install frontend dependencies
-        run: npm install
+      - name: Install frontend dependencies & Tauri v2 CLI
+        run: |
+          npm install
+          npm install -D @tauri-apps/cli@2
+
+      - name: Generate Windows .ico and PNG icons from app-icon.png
+        run: npx tauri icon src-tauri/app-icon.png
 
       - name: Bundle official 7-Zip Windows x64 binaries (7z.exe + 7z.dll for 7Z/ZIP/RAR/RAR5/ISO)
         shell: pwsh
@@ -43,12 +48,8 @@ jobs:
       - name: Run TypeScript unit tests
         run: npx --yes tsx --test src/utils/archiveUtils.test.ts src/server/sevenZipParser.test.ts src/server/rarService.test.ts
 
-      - name: Build Tauri v2 Windows NSIS (.exe) & MSI installers
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          args: --bundles nsis,msi
+      - name: Build Windows NSIS (.exe) & MSI installers
+        run: npx tauri build --bundles nsis,msi
 
       - name: Upload Windows .exe Installer Artifact
         uses: actions/upload-artifact@v4
